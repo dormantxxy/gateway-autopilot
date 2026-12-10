@@ -2,7 +2,12 @@ name: Gateway Autopilot
 
 on:
   schedule:
-    - cron: '7,27,47 * * * *'
+    # 每 5 小时保活一次（UTC 00:23 / 05:23 / 10:23 / 15:23 / 20:23
+    # = 北京 08:23 / 13:23 / 18:23 / 23:23 / 04:23）。
+    # 分钟位错开整点，降低排队丢弃概率。
+    # 注意：GitHub schedule 是尽力而为，高峰期可能延迟或跳过。
+    - cron: '23 */5 * * *'
+    # 每月 1 号 UTC 00:05 心跳提交，防止仓库 60 天无活动导致 schedule 被暂停
     - cron: '5 0 1 * *'
   workflow_dispatch:
 
@@ -55,5 +60,3 @@ jobs:
             git commit -m "chore: autopilot heartbeat $(date -u +%F)"
             git push
           fi
-
-# schedule re-registered 2026-12-10T21:58Z (staggered off-peak minutes)
